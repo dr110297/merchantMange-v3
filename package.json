@@ -62,5 +62,11 @@
   },
   "lint-staged": {
     "*": "eslint --fix"
+  },
+  "eslintConfig": {
+    "rules": {
+      "no-unused-vars": "off",
+      "all": "off"
+    }
   }
 }

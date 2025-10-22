@@ -78,7 +78,6 @@ export const usePermissionStore = defineStore("permission", () => {
   // 根据 menus 数组生成路由
   const setRoutesByMenus = (menus: MenuItem[]) => {
     const accessedRoutes = transformMenusToRoutes(menus)
-    console.log("转换后的动态路由:", accessedRoutes)
     set(accessedRoutes)
   }
 
@@ -115,8 +114,6 @@ export const usePermissionStore = defineStore("permission", () => {
 
   // 将单个菜单转换为路由
   const transformMenuToRoute = (menu: MenuItem): RouteRecordRaw | null => {
-    console.log(`转换菜单: ${menu.name}, 路径: ${menu.path}, 组件: ${menu.component}, 子菜单数量: ${menu.children?.length || 0}`)
-
     // 创建基础路由对象
     const route: any = {
       path: menu.path,
@@ -137,20 +134,17 @@ export const usePermissionStore = defineStore("permission", () => {
     // 特殊处理：对于首页路由，设置特殊标记但不隐藏
     if (menu.path === "/merchantList" && menu.name === "首页") {
       route.meta.isHomepageParent = true // 标记为首页父级，用于特殊处理
-      console.log(`特殊处理首页路由: ${menu.name}，标记为首页父级`)
     }
 
     // 处理组件
     if (menu.component === "Layout") {
       // 如果是布局组件，使用 Layout
       route.component = () => import("@/layouts/index.vue")
-      console.log(`菜单 ${menu.name} 设置为Layout组件`)
     } else if (menu.component) {
       // 如果是页面组件
       const component = getComponent(menu.component)
       if (component) {
         route.component = component
-        console.log(`菜单 ${menu.name} 设置为页面组件: ${menu.component}`)
       }
     }
 
@@ -161,7 +155,6 @@ export const usePermissionStore = defineStore("permission", () => {
       // 自动重定向到第一个子路由
       const firstChild = menu.children[0]
       route.redirect = firstChild.path
-      console.log(`菜单 ${menu.name} 自动重定向到: ${firstChild.path}`)
     }
 
     // 处理子菜单
@@ -179,10 +172,8 @@ export const usePermissionStore = defineStore("permission", () => {
       // 如果当前路由是布局路由，设置 children
       if (route.component && route.component.toString().includes("Layout")) {
         route.children = childRoutes
-        console.log(`菜单 ${menu.name} 添加了 ${childRoutes.length} 个子路由`)
       } else if (childRoutes.length > 0) {
         // 如果当前路由不是布局路由但有子路由，需要特殊处理
-        console.warn(`菜单 ${menu.name} 有子路由但不是布局路由，可能需要调整数据结构`)
         route.children = childRoutes
       }
     }
@@ -209,9 +200,7 @@ export const usePermissionStore = defineStore("permission", () => {
       const component = getComponent(child.component)
       if (component) {
         childRoute.component = component
-        console.log(`子菜单 ${child.name} 设置为页面组件: ${child.component}`)
       } else {
-        console.error(`无法为子菜单 ${child.name} 找到组件: ${child.component}`)
         return null
       }
     } else if (child.children && child.children.length > 0) {
@@ -241,14 +230,12 @@ export const usePermissionStore = defineStore("permission", () => {
       return relativePath || "index" // 如果相对路径为空，使用 'index'
     }
     // 如果不以父路径开头，直接使用（这种情况应该避免）
-    console.warn(`子路径 ${childPath} 不以父路径 ${parentPath} 开头`)
     return childPath.replace(/^\//, "") // 移除开头的斜杠
   }
 
   // 根据组件路径获取组件 - 使用 import.meta.glob 预加载
   const getComponent = (componentPath: string): (() => Promise<any>) | null => {
     if (!componentPath) {
-      console.warn("组件路径为空")
       return null
     }
 
@@ -263,19 +250,13 @@ export const usePermissionStore = defineStore("permission", () => {
       normalizedPath = normalizedPath.slice(1)
     }
 
-    console.log(`查找组件: ${componentPath}, 标准化路径: ${normalizedPath}`)
-
     // 查找匹配的组件
     for (const [path, component] of Object.entries(modules)) {
       // 更精确的匹配逻辑
       if (path.includes(normalizedPath) && path.endsWith("/index.vue")) {
-        console.log(`找到匹配的组件: ${path}`)
         return component as () => Promise<any>
       }
     }
-
-    console.error(`未找到组件: ${componentPath}, 查找的标准化路径: ${normalizedPath}`)
-    console.log(`可用的组件路径:`, Object.keys(modules))
 
     // 如果找不到组件，返回一个默认的404页面
     return () => import("@/pages/error/404.vue")

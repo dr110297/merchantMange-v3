@@ -48,9 +48,7 @@ function resolvePath(routePath: string) {
 // 新增：判断是否需要隐藏父级但显示子级
 const shouldHideParentShowChildren = computed(() => {
   // 特殊处理首页路由：隐藏 "/merchantList" 父级，但显示其子级
-  console.log("检查菜单项:", item.path, item.name, item.meta)
   if (item.path === "/merchantList" && item.meta?.isHomepageParent === true) {
-    console.log("检测到需要隐藏的首页父级，将显示其子级")
     return true
   }
   return false

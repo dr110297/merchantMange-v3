@@ -57,17 +57,11 @@ const loginFormRules: FormRules = {
 /** 登录成功后处理动态路由 */
 async function handleAfterLogin(userInfo: any) {
   console.log("获取到的用户信息:", userInfo)
-  console.log("获取到的动态菜单:", userInfo.menus)
-  console.log("获取到的登录人:", userInfo.name)
-  console.log("获取到的登录人id:", userInfo.id)
-
   // 设置用户信息
   userStore.setUserInfo(userInfo)
 
   // 关键修复：立即生成并添加动态路由
   if (userInfo && userInfo.menus) {
-    console.log("开始生成动态路由，菜单数据:", userInfo.menus)
-
     // 根据 menus 生成动态路由
     permissionStore.setRoutesByMenus(userInfo.menus)
 
@@ -75,18 +69,13 @@ async function handleAfterLogin(userInfo: any) {
     permissionStore.setButtons(userInfo.buttons || [])
 
     // 将动态路由添加到路由器中
-    console.log("准备添加到路由器的动态路由:", permissionStore.addRoutes)
     permissionStore.addRoutes.forEach((route) => {
-      console.log("添加路由:", route)
       router.addRoute(route)
     })
-
-    console.log("当前所有路由:", router.getRoutes())
   }
 
   // 跳转页面
   const redirectPath = route.query.redirect ? decodeURIComponent(route.query.redirect as string) : "/"
-  console.log("跳转到:", redirectPath)
   router.push(redirectPath)
 }
 
