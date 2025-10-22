@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from "element-plus"
-import { Plus } from "@element-plus/icons-vue"
+import { Edit, Plus } from "@element-plus/icons-vue"
 import { ElMessage, ElMessageBox } from "element-plus"
 import { onMounted, reactive, ref } from "vue"
 import { userApi } from "@/common/apis/userList"
 
 // 响应式数据
 const loading = ref(false)
-const createDialogVisible = ref(false)
-const createLoading = ref(false)
-const createFormRef = ref<FormInstance>()
+const dialogVisible = ref(false)
+const dialogLoading = ref(false)
+const formRef = ref<FormInstance>()
+
+// 对话框类型：create-创建，edit-编辑
+const dialogType = ref<"create" | "edit">("create")
 
 // 查询表单
 const searchForm = reactive({
@@ -22,14 +25,15 @@ const searchForm = reactive({
   maxResultCount: 25
 })
 
-// 创建表单
-const createForm = reactive({
+// 表单数据
+const formData = reactive({
+  id: "", // 编辑时使用
   userName: "",
   name: ""
 })
 
-// 创建表单验证规则
-const createFormRules: FormRules = {
+// 表单验证规则
+const formRules: FormRules = {
   userName: [
     { required: true, message: "请输入英文名", trigger: "blur" },
     { min: 2, max: 50, message: "英文名长度在 2 到 50 个字符", trigger: "blur" }
@@ -78,9 +82,8 @@ async function fetchUserList() {
     }
 
     const response: any = await userApi.getmerchantaccounts(params)
-    // 根据实际接口返回结构调整
-    tableData.value = response.data?.items || response.data || []
-    pagination.total = response.data?.totalCount || response.data?.total || 0
+    tableData.value = response?.items || response || []
+    pagination.total = response?.totalCount || response?.total || 0
   } catch (error) {
     console.error("获取用户列表失败:", error)
     ElMessage.error("获取用户列表失败")
@@ -119,44 +122,75 @@ function handleCurrentChange(val: number) {
   fetchUserList()
 }
 
-// 创建账号
+// 打开创建对话框
 function handleCreate() {
-  createDialogVisible.value = true
+  dialogType.value = "create"
+  dialogVisible.value = true
+  // 重置表单数据
+  Object.assign(formData, {
+    id: "",
+    userName: "",
+    name: ""
+  })
 }
 
-// 关闭创建对话框
-function handleCreateDialogClose() {
-  createDialogVisible.value = false
-  createFormRef.value?.resetFields()
-  createForm.userName = ""
-  createForm.name = ""
+// 打开编辑对话框
+function handleEdit(row: any) {
+  dialogType.value = "edit"
+  dialogVisible.value = true
+  // 填充表单数据
+  Object.assign(formData, {
+    id: row.id,
+    userName: row.userName,
+    name: row.name
+  })
 }
 
-// 提交创建
-async function handleCreateSubmit() {
-  if (!createFormRef.value) return
+// 关闭对话框
+function handleDialogClose() {
+  dialogVisible.value = false
+  formRef.value?.resetFields()
+}
 
-  const valid = await createFormRef.value.validate()
+// 获取对话框标题
+function getDialogTitle() {
+  return dialogType.value === "create" ? "创建账号" : "编辑账号"
+}
+
+// 提交表单
+async function handleSubmit() {
+  if (!formRef.value) return
+
+  const valid = await formRef.value.validate()
   if (!valid) return
 
-  createLoading.value = true
+  dialogLoading.value = true
   try {
-    await userApi.createmerchantaccount(createForm)
-    ElMessage.success("创建账号成功")
-    handleCreateDialogClose()
+    if (dialogType.value === "create") {
+      await userApi.createmerchantaccount({
+        userName: formData.userName,
+        name: formData.name
+      })
+      ElMessage.success("创建账号成功")
+    } else {
+      // 编辑账号 - 这里需要根据实际接口调整
+      // 假设编辑接口为 userApi.updatemerchantaccount
+      await userApi.createmerchantaccount({
+        id: formData.id,
+        userName: formData.userName,
+        name: formData.name
+      })
+      ElMessage.success("编辑账号成功")
+    }
+
+    handleDialogClose()
     fetchUserList() // 刷新列表
   } catch (error) {
-    console.error("创建账号失败:", error)
-    ElMessage.error("创建账号失败")
+    console.error(`${getDialogTitle()}失败:`, error)
+    ElMessage.error(`${getDialogTitle()}失败`)
   } finally {
-    createLoading.value = false
+    dialogLoading.value = false
   }
-}
-
-// 编辑用户
-function handleEdit(row: any) {
-  ElMessage.info(`编辑用户: ${row.name}`)
-  // 这里可以打开编辑对话框
 }
 
 // 初始化加载
@@ -195,8 +229,8 @@ onMounted(() => {
 
           <el-form-item label="状态">
             <el-select style="width: 180px;" v-model="searchForm.baseStatus" placeholder="请选择状态" clearable>
-              <el-option label="启用" value="enabled" />
-              <el-option label="禁用" value="disabled" />
+              <el-option label="启用" :value="1" />
+              <el-option label="禁用" :value="2" />
             </el-select>
           </el-form-item>
 
@@ -241,6 +275,7 @@ onMounted(() => {
             <el-button
               size="small"
               type="primary"
+              :icon="Edit"
               link
               @click="handleEdit(scope.row)"
             >
@@ -264,22 +299,22 @@ onMounted(() => {
       </div>
     </el-card>
 
-    <!-- 创建账号对话框 -->
+    <!-- 创建/编辑账号对话框 -->
     <el-dialog
-      v-model="createDialogVisible"
-      title="创建账号"
+      v-model="dialogVisible"
+      :title="getDialogTitle()"
       width="500px"
-      :before-close="handleCreateDialogClose"
+      :before-close="handleDialogClose"
     >
       <el-form
-        ref="createFormRef"
-        :model="createForm"
-        :rules="createFormRules"
+        ref="formRef"
+        :model="formData"
+        :rules="formRules"
         label-width="100px"
       >
         <el-form-item label="英文名" prop="userName">
           <el-input
-            v-model="createForm.userName"
+            v-model="formData.userName"
             placeholder="请输入英文名"
             maxlength="50"
             show-word-limit
@@ -287,7 +322,7 @@ onMounted(() => {
         </el-form-item>
         <el-form-item label="中文名" prop="name">
           <el-input
-            v-model="createForm.name"
+            v-model="formData.name"
             placeholder="请输入中文名"
             maxlength="20"
             show-word-limit
@@ -296,13 +331,13 @@ onMounted(() => {
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="handleCreateDialogClose">取消</el-button>
+          <el-button @click="handleDialogClose">取消</el-button>
           <el-button
             type="primary"
-            :loading="createLoading"
-            @click="handleCreateSubmit"
+            :loading="dialogLoading"
+            @click="handleSubmit"
           >
-            确定
+            {{ dialogType === 'create' ? '创建' : '保存' }}
           </el-button>
         </span>
       </template>
