@@ -52,8 +52,6 @@ export function registerNavigationGuard(router: Router) {
     try {
       isFetchingUserInfo = true
       await userStore.getInfo()
-      console.log("guardTS=>userStore:", userStore.userInfo)
-
       // 使用类型断言确保 TypeScript 知道 userInfo 的类型
       const userInfo = userStore.userInfo as UserInfo
 
@@ -61,7 +59,6 @@ export function registerNavigationGuard(router: Router) {
       if (permissionStore.addRoutes.length === 0) {
         // 根据 userInfo.menus 生成动态路由
         if (userInfo && userInfo.menus) {
-          console.log("路由守卫中生成动态路由，菜单数据:", userInfo.menus)
           // 调用 permissionStore 的方法，基于 menus 数组生成路由
           permissionStore.setRoutesByMenus(userInfo.menus)
           // 设置按钮权限
@@ -72,9 +69,7 @@ export function registerNavigationGuard(router: Router) {
         }
 
         // 将 "有访问权限的动态路由" 添加到 Router 中
-        console.log("路由守卫中添加动态路由:", permissionStore.addRoutes)
         permissionStore.addRoutes.forEach((route) => {
-          console.log("添加路由:", route)
           router.addRoute(route)
         })
 
