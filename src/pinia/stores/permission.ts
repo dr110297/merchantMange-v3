@@ -134,10 +134,10 @@ export const usePermissionStore = defineStore("permission", () => {
       route.meta.alwaysShow = true // 强制显示父级菜单
     }
 
-    // 特殊处理：对于首页路由，隐藏父级菜单但保留Layout
+    // 特殊处理：对于首页路由，设置特殊标记但不隐藏
     if (menu.path === "/merchantList" && menu.name === "首页") {
-      route.meta.hidden = true // 隐藏父级菜单
-      console.log(`特殊处理首页路由: ${menu.name}，隐藏父级菜单`)
+      route.meta.isHomepageParent = true // 标记为首页父级，用于特殊处理
+      console.log(`特殊处理首页路由: ${menu.name}，标记为首页父级`)
     }
 
     // 处理组件
