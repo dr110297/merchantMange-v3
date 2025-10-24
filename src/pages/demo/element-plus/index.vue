@@ -58,16 +58,13 @@ function resetForm() {
 // #endregion
 
 // #region 删
-function handleDelete(row: TableData) {
-  ElMessageBox.confirm(`正在删除用户：${row.username}，确认删除？`, "提示", {
+function handleDelete() {
+  ElMessageBox.confirm(`正在删除用户：，确认删除？`, "提示", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     type: "warning"
   }).then(() => {
-    deleteTableDataApi(row.id).then(() => {
-      ElMessage.success("删除成功")
-      getTableData()
-    })
+    ElMessage.success("删除成功")
   })
 }
 // #endregion
@@ -146,8 +143,8 @@ watch([() => paginationData.currentPage, () => paginationData.pageSize], getTabl
           <el-button type="primary" :icon="CirclePlus" @click="dialogVisible = true">
             新增用户
           </el-button>
-          <el-button type="danger" :icon="Delete">
-            批量删除
+          <el-button type="danger" text bg size="small" @click="handleDelete()">
+            删除
           </el-button>
         </div>
         <div>

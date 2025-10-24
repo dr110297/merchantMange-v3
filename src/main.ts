@@ -12,6 +12,8 @@ import "element-plus/theme-chalk/dark/css-vars.css"
 import "vxe-table/lib/style.css"
 import "@@/assets/styles/index.scss"
 import "virtual:uno.css"
+import LookLog from "@/views/compontent/LookLog.vue"
+import FilterTreeData from "@/views/compontent/FilterTreeData.vue"
 
 // 创建应用实例
 const app = createApp(App)
@@ -21,6 +23,8 @@ installPlugins(app)
 
 // 安装 pinia 和 router
 app.use(pinia).use(router)
+app.component("LookLog", LookLog)
+app.component("FilterTreeData", FilterTreeData)
 
 // router 准备就绪后挂载应用
 router.isReady().then(() => {

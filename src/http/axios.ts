@@ -38,17 +38,6 @@ function createInstance() {
       // if (responseType === "blob" || responseType === "arraybuffer") return apiData
     },
     (error) => {
-      console.error("❌ 请求失败:", {
-        URL: error.config?.url,
-        基准地址: error.config?.baseURL,
-        完整URL: (error.config?.baseURL || "") + (error.config?.url || ""),
-        状态码: error.response?.status,
-        状态文本: error.response?.statusText,
-        错误信息: error.message,
-        响应数据: error.response?.data
-      })
-
-      ElMessage.error(error.response?.data.message)
       return Promise.reject(error)
     }
   )

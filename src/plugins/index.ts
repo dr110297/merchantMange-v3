@@ -5,8 +5,8 @@ import { installSvgIcon } from "./svg-icon"
 import { installVxeTable } from "./vxe-table"
 
 export function installPlugins(app: App) {
-  installElementPlusIcons(app)
-  installPermissionDirective(app)
-  installSvgIcon(app)
-  installVxeTable(app)
+  installElementPlusIcons(app)// 装 Element Plus 图标
+  installPermissionDirective(app)// 安装权限指令
+  installSvgIcon(app)// svg-icon
+  installVxeTable(app)// 安装vxe-table
 }
